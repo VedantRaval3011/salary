@@ -10,6 +10,13 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import Punches from "@/components/Punches";
 import { usePunchVerification } from "@/context/PunchVerificationContext";
 import SalaryValidationModal from "@/components/SalaryValidationModal";
+import {
+  WEEKDAY_OPTIONS,
+  WeekdayCode,
+  getWeeklyHoliday,
+  setWeeklyHoliday,
+  getWeeklyHolidayLabel,
+} from "@/lib/weeklyHoliday";
 
 interface MonthConfig {
   month: string;
@@ -45,6 +52,15 @@ export default function Home() {
   // Month configuration
   const [selectedMonth, setSelectedMonth] = useState("");
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
+
+  // Weekly holiday (week-off) day - defaults to Thursday (was Saturday)
+  const [weeklyHoliday, setWeeklyHolidayState] = useState<WeekdayCode>(
+    getWeeklyHoliday()
+  );
+  const handleWeeklyHolidayChange = (code: WeekdayCode) => {
+    setWeeklyHoliday(code);
+    setWeeklyHolidayState(code);
+  };
 
   // Adjustment configuration
   const [adjustments, setAdjustments] = useState<
@@ -429,6 +445,33 @@ export default function Home() {
                   with working days
                 </p>
 
+                {/* Weekly Holiday */}
+                <div className="bg-gradient-to-r from-purple-50 to-indigo-50 p-6 rounded-lg border-2 border-purple-200 mb-6">
+                  <label
+                    htmlFor="weekly-holiday"
+                    className="block text-sm font-bold text-gray-700 mb-2"
+                  >
+                    Weekly Holiday
+                  </label>
+                  <select
+                    id="weekly-holiday"
+                    value={weeklyHoliday}
+                    onChange={(e) =>
+                      handleWeeklyHolidayChange(e.target.value as WeekdayCode)
+                    }
+                    className="w-full p-2.5 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                  >
+                    {WEEKDAY_OPTIONS.map((opt) => (
+                      <option key={opt.code} value={opt.code}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="mt-2 text-xs font-semibold text-purple-700">
+                    🗓️ Weekly holiday is now {getWeeklyHolidayLabel()}
+                  </p>
+                </div>
+
                 {/* Add Adjustment Form */}
                 <div className="bg-gradient-to-r from-orange-50 to-red-50 p-6 rounded-lg border-2 border-orange-200 mb-6">
                   <h3 className="text-sm font-bold text-gray-700 mb-4">
@@ -663,6 +706,9 @@ export default function Home() {
                   {daysInMonth} days)
                 </p>
                 <p>
+                  <strong>Weekly Holiday:</strong> {getWeeklyHolidayLabel()}
+                </p>
+                <p>
                   <strong>Adjustments:</strong> {adjustments.length} configured
                 </p>
                 <p>
@@ -687,6 +733,9 @@ export default function Home() {
             <div className="flex-1">
               <p className="text-sm text-gray-600 font-semibold">
                 📅 {selectedMonth} {selectedYear} ({daysInMonth} days)
+                <span className="ml-3 text-purple-700">
+                  🗓️ Weekly Holiday: {getWeeklyHolidayLabel()}
+                </span>
               </p>
             </div>
             <div className="flex gap-2 items-center">

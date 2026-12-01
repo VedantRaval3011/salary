@@ -4,6 +4,7 @@
 import React, { useState, useMemo } from 'react';
 import { EmployeeData, DayAttendance, STATUS_CODES } from '@/lib/types';
 import { useExcel } from '@/context/ExcelContext';
+import { isWeeklyHolidayDay, getWeeklyHolidayLabel } from "@/lib/weeklyHoliday";
 
 interface AdjustmentDayModalProps {
   employee: EmployeeData;
@@ -118,7 +119,7 @@ export const AdjustmentDayModal: React.FC<AdjustmentDayModalProps> = ({
     ? employee.days.find((d) => d.date === selectedOriginal)
     : null;
 
-  const isSaturday = selectedOriginalDay?.day.toLowerCase() === 'sa';
+  const isSaturday = isWeeklyHolidayDay(selectedOriginalDay?.day);
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
@@ -230,7 +231,7 @@ export const AdjustmentDayModal: React.FC<AdjustmentDayModalProps> = ({
                   <div className="p-3 bg-purple-200 rounded-lg border-l-4 border-purple-600">
                     <p className="text-purple-900 text-sm font-bold flex items-center gap-2">
                       <span>🗓️</span>
-                      Saturday (Holiday)
+                      {getWeeklyHolidayLabel()} (Holiday)
                     </p>
                   </div>
                 )}

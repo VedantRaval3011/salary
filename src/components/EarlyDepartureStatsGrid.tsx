@@ -15,6 +15,7 @@ import { useHRLateLookup } from "@/hooks/useHRLateLookup";
 import { usePunchData } from "@/context/PunchDataContext";
 import { useMaintenanceDeductLookup } from "@/hooks/useMaintenanceDeductLookup";
 import { useStaffOTGrantedLookup } from "@/hooks/useStaffOTGrantedLookup";
+import { isWeeklyHolidayDay } from "@/lib/weeklyHoliday";
 
 // Utility helpers
 const canon = (s: string) => (s ?? "").toUpperCase().trim();
@@ -593,7 +594,7 @@ export const EarlyDepartureStatsGrid: React.FC<Props> = ({
 
         // Check if Saturday
         const dayName = (day.day || "").toLowerCase();
-        const isSaturday = dayName === "sa" || dayName === "sat" || dayName === "saturday";
+        const isSaturday = isWeeklyHolidayDay(dayName);
 
         // ⭐ P/A status should ALWAYS use P/A-specific rules, regardless of custom timing
         if (status === "P/A" || status === "PA" || status === "ADJ-P/A" ||

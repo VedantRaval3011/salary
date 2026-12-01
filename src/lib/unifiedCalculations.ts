@@ -3,6 +3,7 @@
 // Import this in both LateComparison and EarlyDepartureStatsGrid
 
 import { EmployeeData } from "@/lib/types";
+import { isWeeklyHolidayDay } from "./weeklyHoliday";
 
 // ===== UTILITY FUNCTIONS =====
 
@@ -94,7 +95,7 @@ export const calculateLateMinutes = (
             }
           }
         } else if (status === "P" || status === "ADJ-M/WO-I" || 
-                   ((status === "M/WO-I") && (day.day?.toLowerCase() === "sa" || day.day?.toLowerCase() === "sat" || day.day?.toLowerCase() === "saturday"))) {
+                   ((status === "M/WO-I") && (isWeeklyHolidayDay(day.day)))) {
           // P: Full day present - always count late
           // ADJ-M/WO-I: Count late arrival (even though early departure is skipped)
           // M/WO-I: Only count late on Saturdays
@@ -168,7 +169,7 @@ export const calculateEarlyDepartureMinutes = (
     // Ignore early departure completely if status is "M/WO-I" UNLESS it is Saturday and they arrived
     if (status === "M/WO-I" || status === "ADJ-M/WO-I") {
       const dayName = (day.day || "").toLowerCase();
-      const isSaturday = dayName === "sa" || dayName === "sat" || dayName === "saturday";
+      const isSaturday = isWeeklyHolidayDay(dayName);
       const hasArrived = day.attendance.inTime && day.attendance.inTime !== "-";
       
       if (!isSaturday || !hasArrived) {

@@ -10,6 +10,7 @@ import { useStaffOTGrantedLookup } from "@/hooks/useStaffOTGrantedLookup";
 import { getPermissibleLateMinutes } from "@/lib/unifiedCalculations";
 import { ADJUSTMENT_DAY_FULL_PRESENT_MIN_MINS } from "@/lib/adjPresentMinutes";
 import { getCustomTimingOT } from "@/lib/customTimingOT";
+import { isWeeklyHolidayDay } from "@/lib/weeklyHoliday";
 
 interface AttendanceGridProps {
   days: DayAttendance[];
@@ -403,7 +404,7 @@ export const AttendanceGrid: React.FC<AttendanceGridProps> = ({
 
     // Staff without grant: only Saturdays and special statuses
     if (isStaff) {
-      if (dayName === "sa" && status !== "ADJ-P") {
+      if (isWeeklyHolidayDay(dayName) && status !== "ADJ-P") {
         const otField =
           (day.attendance as any).otHours ??
           (day.attendance as any).otHrs ??
@@ -624,7 +625,7 @@ export const AttendanceGrid: React.FC<AttendanceGridProps> = ({
       if (inTime && inTime !== "-") {
         const inMinutes = timeToMinutes(inTime);
         const dayName = (day.day || "").toLowerCase();
-        const isSaturday = dayName === "sa" || dayName === "sat" || dayName === "saturday";
+        const isSaturday = isWeeklyHolidayDay(dayName);
 
         let calculatedLateMins = 0;
 

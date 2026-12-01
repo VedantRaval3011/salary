@@ -4,6 +4,7 @@
 import React, { useState, useMemo } from "react";
 import { EmployeeData } from "@/lib/types";
 import { useExcel } from "@/context/ExcelContext";
+import { isWeeklyHolidayDay } from "@/lib/weeklyHoliday";
 
 interface HolidayManagementModalProps {
   employees: EmployeeData[];
@@ -50,8 +51,8 @@ export const HolidayManagementModal: React.FC<HolidayManagementModalProps> = ({
     return allUniqueDates.filter((dateNum) => {
       const dayOfWeek = getDayOfWeek(dateNum);
       
-      // Skip Saturdays
-      if (dayOfWeek.toLowerCase() === "sa") return false;
+      // Skip the weekly holiday
+      if (isWeeklyHolidayDay(dayOfWeek)) return false;
 
       // Check if this date is available across all employees
       for (const emp of employees) {

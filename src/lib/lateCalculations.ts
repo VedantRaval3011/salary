@@ -4,6 +4,7 @@
 
 import { EmployeeData } from "@/lib/types";
 import { getPermissibleLateMinutes } from "@/lib/unifiedCalculations";
+import { isWeeklyHolidayDay } from "./weeklyHoliday";
 
 const timeToMinutes = (timeStr: string): number => {
   if (!timeStr || timeStr === "-") return 0;
@@ -69,7 +70,7 @@ export const calculateLateMinutes = (
           // If between 10:00 AM and 1:15 PM, late is 0 (arrived on time for afternoon shift)
         }
       } else if (status === "P" || status === "ADJ-M/WO-I" || 
-                 ((status === "M/WO-I") && (day.day?.toLowerCase() === "sa" || day.day?.toLowerCase() === "sat" || day.day?.toLowerCase() === "saturday"))) {
+                 ((status === "M/WO-I") && (isWeeklyHolidayDay(day.day)))) {
         // P: Full day present - always count late
         // ADJ-M/WO-I: Count late arrival (even though early departure is skipped)
         // M/WO-I: Only count late on Saturdays
@@ -149,7 +150,7 @@ export const calculateEarlyDepartureMinutes = (
     // 3. Handle M/WO-I and ADJ-M/WO-I - skip unless Saturday and arrived
     if (status === "M/WO-I" || status === "ADJ-M/WO-I") {
       const dayName = (day.day || "").toLowerCase();
-      const isSaturday = dayName === "sa" || dayName === "sat" || dayName === "saturday";
+      const isSaturday = isWeeklyHolidayDay(dayName);
       const hasArrived = day.attendance.inTime && day.attendance.inTime !== "-";
       
       if (!isSaturday || !hasArrived) {

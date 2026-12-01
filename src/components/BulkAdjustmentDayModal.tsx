@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from "react";
 import { EmployeeData, STATUS_CODES } from "@/lib/types";
 import { useExcel } from "@/context/ExcelContext";
+import { isWeeklyHolidayDay, getWeeklyHolidayLabel } from "@/lib/weeklyHoliday";
 
 interface BulkAdjustmentDayModalProps {
   employees: EmployeeData[];
@@ -79,7 +80,7 @@ export const BulkAdjustmentDayModal: React.FC<BulkAdjustmentDayModalProps> = ({
     const sampleDay = employees[0]?.days.find((d) => d.date === dateNum);
     if (!sampleDay) return null;
 
-    const isSaturday = sampleDay.day.toLowerCase() === "sa";
+    const isSaturday = isWeeklyHolidayDay(sampleDay.day);
     const statuses = new Map<string, number>();
 
     employees.forEach((emp) => {
@@ -299,7 +300,7 @@ export const BulkAdjustmentDayModal: React.FC<BulkAdjustmentDayModalProps> = ({
                 {originalDateDetails.isSaturday && (
                   <div className="p-2 bg-purple-200 rounded border-l-4 border-purple-600">
                     <p className="text-purple-900 text-xs font-bold">
-                      🗓️ Saturday (Holiday)
+                      🗓️ {getWeeklyHolidayLabel()} (Holiday)
                     </p>
                   </div>
                 )}

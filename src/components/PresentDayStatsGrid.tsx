@@ -19,6 +19,7 @@ import {
 import { getCustomTimingOTMinutes } from "@/lib/customTimingOT";
 import { useJoinDayLookup } from "@/hooks/useJoinDayLookup";
 import { DifferenceExplanationModal } from "./DifferenceExplanationModal";
+import { isWeeklyHolidayDay } from "@/lib/weeklyHoliday";
 
 // Utility helpers
 const canon = (s: string) => (s ?? "").toUpperCase().trim();
@@ -526,7 +527,7 @@ export const PresentDayStatsGrid: React.FC<Props> = ({
         // Unless it's a regular working day for them (which "P" implies), but user request says:
         // "if the employee was present in saturday , then the OT must be calcualted , but it must not be considered in the Present After adjustment"
         const dayName = (day.day || "").toLowerCase();
-        const isSaturday = dayName === "sa" || dayName === "sat";
+        const isSaturday = isWeeklyHolidayDay(dayName);
 
         if (isStaff && isSaturday) {
              // Do NOT count as Present (it's OT)
@@ -698,7 +699,7 @@ export const PresentDayStatsGrid: React.FC<Props> = ({
         const dayName = (day.day || "").toLowerCase();
         const status = (day.attendance.status || "").toUpperCase();
 
-        if (dayName === "sa" && status !== "ADJ-P") {
+        if (isWeeklyHolidayDay(dayName) && status !== "ADJ-P") {
           let dayOTMinutes = 0;
           if (customTiming) {
             dayOTMinutes = calculateCustomTimingOT(

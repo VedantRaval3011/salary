@@ -22,6 +22,7 @@ import { exportUnifiedComparisonToExcel, exportMajorMediumDifferences } from "@/
 import { ArrowDown, ArrowUp, ChevronDown, ChevronUp } from "lucide-react";
 import { useStaffOTGrantedLookup } from "@/hooks/useStaffOTGrantedLookup";
 import { isGrantedStaffSheetOtAuthoritative } from "@/lib/grantedStaffOtDay";
+import { isWeeklyHolidayDay } from "@/lib/weeklyHoliday";
 
 // --- Types ---
 
@@ -375,7 +376,7 @@ function calculateFinalOT(
       const dayName = (day.day || "").toLowerCase();
       const status = (day.attendance.status || "").toString().trim().toUpperCase();
 
-      if (dayName !== "sa") return;
+      if (!isWeeklyHolidayDay(dayName)) return;
 
       if (
         status.includes("ADJ-M") ||
@@ -466,7 +467,7 @@ function calculateFinalOT(
       employee.days?.forEach((day) => {
         const dayName = (day.day || "").toLowerCase();
         const status = (day.attendance.status || "").toUpperCase();
-        if (dayName === "sa" || status === "ADJ-P" || status === "WO-I" || status === "ADJ-M") {
+        if (isWeeklyHolidayDay(dayName) || status === "ADJ-P" || status === "WO-I" || status === "ADJ-M") {
           let dayOTMinutes = 0;
           if (customTiming) {
             dayOTMinutes = calculateCustomTimingOT(day.attendance.outTime, customTiming.expectedEndMinutes);

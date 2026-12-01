@@ -11,6 +11,7 @@ import { getSmartOTExplanation } from "@/lib/differenceExplanation";
 import { isGrantedStaffSheetOtAuthoritative } from "@/lib/grantedStaffOtDay";
 import { getCustomTimingOTMinutes } from "@/lib/customTimingOT";
 import { DifferenceExplanationModal } from "./DifferenceExplanationModal";
+import { isWeeklyHolidayDay } from "@/lib/weeklyHoliday";
 
 interface Props {
   employee: EmployeeData;
@@ -565,7 +566,7 @@ export const OvertimeStatsGrid: React.FC<Props> = ({
         const status = (day.attendance.status || "").toString().trim().toUpperCase();
 
         // Only consider Saturdays
-        if (dayName !== "sa") return;
+        if (!isWeeklyHolidayDay(dayName)) return;
 
         // Skip adjusted days
         if (
@@ -725,7 +726,7 @@ export const OvertimeStatsGrid: React.FC<Props> = ({
 
             // Saturday OT for Staff — include WO, M/WO, ADJ-M variants (e.g. "M/WO-I", "ADJ-M/WO-I")
           if (
-            dayName === "sa" &&
+            isWeeklyHolidayDay(dayName) &&
             !status.includes("ADJ-P") && // still exclude ADJ-P
             (status.includes("WO") || status.includes("ADJ-M"))
           ) {
@@ -780,7 +781,7 @@ export const OvertimeStatsGrid: React.FC<Props> = ({
           const dayName = (day.day || "").toLowerCase();
           const status = (day.attendance.status || "").toString().trim().toUpperCase();
 
-          if (dayName !== "sa" && !status.includes("ADJ-P") && status !== "ADJP/A" && status !== "ADJ-M" && status !== "WO-I") {
+          if (!isWeeklyHolidayDay(dayName) && !status.includes("ADJ-P") && status !== "ADJP/A" && status !== "ADJ-M" && status !== "WO-I") {
             let dayOTMinutes = 0;
 
             // ✅ FIXED: Use custom timing consistently
@@ -826,7 +827,7 @@ export const OvertimeStatsGrid: React.FC<Props> = ({
 
           // ⭐ NEW — count Saturday WO/M/WO-I as OT for Workers too
           if (
-            dayName === "sa" &&
+            isWeeklyHolidayDay(dayName) &&
             (status.includes("WO") || status.includes("M/WO"))
           ) {
             // For WO/M/WO-I on Saturday, use the sheet's OT value directly.

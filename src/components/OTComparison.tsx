@@ -14,6 +14,7 @@ import { useFinalDifference } from "@/context/FinalDifferenceContext";
 import { getPermissibleLateMinutes } from "@/lib/unifiedCalculations";
 import { isGrantedStaffSheetOtAuthoritative } from "@/lib/grantedStaffOtDay";
 import { getCustomTimingOTMinutes } from "@/lib/customTimingOT";
+import { isWeeklyHolidayDay } from "@/lib/weeklyHoliday";
 
 // Define the type for the sorting state
 type SortColumn = keyof OTComparisonData | "difference" | "category";
@@ -513,7 +514,7 @@ function calculateFinalOT(
       const status = (day.attendance.status || "").toString().trim().toUpperCase();
 
       // Only consider Saturdays
-      if (dayName !== "sa") return;
+      if (!isWeeklyHolidayDay(dayName)) return;
 
       // Skip adjusted days
       if (
@@ -705,7 +706,7 @@ function calculateFinalOT(
         const status = (day.attendance.status || "").toString().trim().toUpperCase();
 
           if (
-            dayName === "sa" ||
+            isWeeklyHolidayDay(dayName) ||
             status === "ADJ-P" ||
             status === "WO-I" ||
             status === "ADJ-M" ||
@@ -752,7 +753,7 @@ function calculateFinalOT(
         const status = (day.attendance.status || "").toString().trim().toUpperCase();
 
         if (
-          dayName !== "sa" &&
+          !isWeeklyHolidayDay(dayName) &&
           status !== "ADJ-P" &&
           status !== "ADJ-M" &&
           status !== "WO-I"

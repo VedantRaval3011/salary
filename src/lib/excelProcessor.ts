@@ -7,6 +7,7 @@ import {
   AttendanceData,
 } from "@/lib/types";
 import { ADJUSTMENT_DAY_FULL_PRESENT_MIN_MINS } from "@/lib/adjPresentMinutes";
+import { isWeeklyHolidayDay } from "./weeklyHoliday";
 
 // Helper function to safely convert cell values to string
 function cellValueToString(value: ExcelJS.CellValue): string {
@@ -294,11 +295,11 @@ function processEmployeeBlock(
         // Only count if:
         // 1. Status is NOT PA (Partial Absence) for late mins
         // 2. Day is NOT Saturday
-        if (status !== "PA" && status !== "P/A" && dayOfWeek !== "sa") {
+        if (status !== "PA" && status !== "P/A" && !isWeeklyHolidayDay(dayOfWeek)) {
           totalLateMins += parseInt(String(day.attendance.lateMins)) || 0;
         }
 
-        if (!skipEarlyDep && dayOfWeek !== "sa") {
+        if (!skipEarlyDep && !isWeeklyHolidayDay(dayOfWeek)) {
           totalEarlyDep += parseInt(String(day.attendance.earlyDep)) || 0;
         }
       });

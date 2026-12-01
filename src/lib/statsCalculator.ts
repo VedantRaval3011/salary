@@ -6,6 +6,7 @@ import {
 } from "./adjPresentMinutes";
 import { countEligibleHolidays } from "./holidayEligibility";
 import { getCustomTimingOTMinutes } from "./customTimingOT";
+import { isWeeklyHolidayDay } from "./weeklyHoliday";
 
 // Helper to convert time string to minutes
 const timeToMinutes = (timeStr: string): number => {
@@ -276,7 +277,7 @@ employee.days?.forEach((day) => {
         const dayName = (day.day || "").toLowerCase();
         const status = (day.attendance.status || "").toUpperCase();
 
-        if (dayName === "sa" && status !== "ADJ-P") {
+        if (isWeeklyHolidayDay(dayName) && status !== "ADJ-P") {
           let dayOTMinutes = 0;
           if (customTiming) {
             dayOTMinutes = calculateCustomTimingOT(
