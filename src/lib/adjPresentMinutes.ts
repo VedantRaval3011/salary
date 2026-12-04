@@ -44,3 +44,17 @@ export function isAdjustmentDayFullPresent(workMins: number): boolean {
 export function isAdjustmentDayPartialPresent(workMins: number): boolean {
   return workMins > 0 && workMins < ADJUSTMENT_DAY_FULL_PRESENT_MIN_MINS;
 }
+
+const ADJUSTMENT_WORKING_STATUSES = ["ADJ-P", "ADJP", "ADJ-M/WO-I", "ADJ-M"];
+
+/**
+ * An adjustment day (ADJ-P, ADJ-M/WO-I, ADJ-M) worked for under 5h30 is a half
+ * day. Present After Adjustment already counts it as P/A (0.5), so late must
+ * follow the P/A morning / afternoon-shift rule instead of the full-day rule.
+ */
+export function isAdjustmentHalfDay(status: string, day: DayAttendance): boolean {
+  if (!ADJUSTMENT_WORKING_STATUSES.includes((status || "").toUpperCase().trim())) {
+    return false;
+  }
+  return isAdjustmentDayPartialPresent(getAdjustmentDayWorkMinutes(day));
+}

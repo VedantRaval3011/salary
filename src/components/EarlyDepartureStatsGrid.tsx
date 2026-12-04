@@ -16,6 +16,7 @@ import { usePunchData } from "@/context/PunchDataContext";
 import { useMaintenanceDeductLookup } from "@/hooks/useMaintenanceDeductLookup";
 import { useStaffOTGrantedLookup } from "@/hooks/useStaffOTGrantedLookup";
 import { isWeeklyHolidayDay } from "@/lib/weeklyHoliday";
+import { isAdjustmentHalfDay } from "@/lib/adjPresentMinutes";
 
 // Utility helpers
 const canon = (s: string) => (s ?? "").toUpperCase().trim();
@@ -598,7 +599,8 @@ export const EarlyDepartureStatsGrid: React.FC<Props> = ({
 
         // ⭐ P/A status should ALWAYS use P/A-specific rules, regardless of custom timing
         if (status === "P/A" || status === "PA" || status === "ADJ-P/A" ||
-          status === "ADJP/A" || status === "ADJ-PA" || isAdjPHalfDay) {
+          status === "ADJP/A" || status === "ADJ-PA" || isAdjPHalfDay ||
+          isAdjustmentHalfDay(status, day)) {
 
           // P/A: Use morning/evening cutoff logic for ALL days (not just Saturday)
           // Morning shift: before 10:00 AM cutoff → late from 8:30 AM

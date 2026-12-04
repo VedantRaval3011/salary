@@ -15,10 +15,7 @@ import { getPermissibleLateMinutes } from "@/lib/unifiedCalculations";
 import { isGrantedStaffSheetOtAuthoritative } from "@/lib/grantedStaffOtDay";
 import { getCustomTimingOTMinutes } from "@/lib/customTimingOT";
 import { isWeeklyHolidayDay } from "@/lib/weeklyHoliday";
-import {
-  getAdjustmentDayWorkMinutes,
-  isAdjustmentDayPartialPresent,
-} from "@/lib/adjPresentMinutes";
+import { isAdjustmentHalfDay } from "@/lib/adjPresentMinutes";
 
 // Define the type for the sorting state
 type SortColumn = keyof OTComparisonData | "difference" | "category";
@@ -597,11 +594,9 @@ function calculateFinalOT(
     const inTime = day.attendance.inTime;
     if (!inTime || inTime === "-") return;
 
-    // ADJ-P worked for less than 5h30 is a half day (counts as P/A for PAA),
+    // An adjustment day (ADJ-P / ADJ-M/WO-I) worked under 5h30 is a half day (counts as P/A for PAA),
     // so late must use the P/A morning/afternoon-shift rule, not the full-day rule.
-    const isAdjPPartial =
-      (status === "ADJ-P" || status === "ADJP") &&
-      isAdjustmentDayPartialPresent(getAdjustmentDayWorkMinutes(day));
+    const isAdjPPartial = isAdjustmentHalfDay(status, day);
 
     const inMinutes = timeToMinutes(inTime);
     let dailyLateMins = 0;

@@ -4,10 +4,7 @@
 
 import { EmployeeData } from "@/lib/types";
 import { isWeeklyHolidayDay } from "./weeklyHoliday";
-import {
-  getAdjustmentDayWorkMinutes,
-  isAdjustmentDayPartialPresent,
-} from "./adjPresentMinutes";
+import { isAdjustmentHalfDay } from "./adjPresentMinutes";
 
 // ===== UTILITY FUNCTIONS =====
 
@@ -72,11 +69,9 @@ export const calculateLateMinutes = (
   employee.days?.forEach((day) => {
     const status = (day.attendance.status || "").toUpperCase();
     const inTime = day.attendance.inTime;
-    // ADJ-P worked for less than 5h30 is a half day (counts as P/A for PAA),
+    // An adjustment day (ADJ-P / ADJ-M/WO-I) worked under 5h30 is a half day (counts as P/A for PAA),
     // so late must use the P/A morning/afternoon-shift rule, not the full-day rule.
-    const isAdjPPartial =
-      (status === "ADJ-P" || status === "ADJP") &&
-      isAdjustmentDayPartialPresent(getAdjustmentDayWorkMinutes(day));
+    const isAdjPPartial = isAdjustmentHalfDay(status, day);
 
     if (inTime && inTime !== "-") {
       const inMinutes = timeToMinutes(inTime);

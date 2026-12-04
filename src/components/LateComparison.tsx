@@ -13,10 +13,7 @@ import {
   LateComparisonExportData,
 } from "@/lib/exportComparisonUtils";
 import { getPermissibleLateMinutes } from "@/lib/unifiedCalculations";
-import {
-  getAdjustmentDayWorkMinutes,
-  isAdjustmentDayPartialPresent,
-} from "@/lib/adjPresentMinutes";
+import { isAdjustmentHalfDay } from "@/lib/adjPresentMinutes";
 
 // --- Import new hook (HR lookup) ---
 import { useHRLateLookup } from "@/hooks/useHRLateLookup";
@@ -320,11 +317,9 @@ const calculateFinalSoftwareMinutes = (
     }
 
     // Late calculation
-    // ADJ-P worked for less than 5h30 is a half day (counts as P/A for PAA),
+    // An adjustment day (ADJ-P / ADJ-M/WO-I) worked under 5h30 is a half day (counts as P/A for PAA),
     // so late must use the P/A morning/afternoon-shift rule, not the full-day rule.
-    const isAdjPPartial =
-      (status === "ADJ-P" || status === "ADJP") &&
-      isAdjustmentDayPartialPresent(getAdjustmentDayWorkMinutes(day));
+    const isAdjPPartial = isAdjustmentHalfDay(status, day);
 
     if (inTime && inTime !== "-") {
       const inMinutes = timeToMinutes(inTime);
