@@ -626,7 +626,13 @@ export const OvertimeStatsGrid: React.FC<Props> = ({
     let workerGrantedOTMinutes = 0;
     let worker9to6OTMinutes = 0;
 
-    const calculateAdjPOT = (inTime: string | undefined, outTime: string | undefined): number => {
+    // countPastShiftEnd is true ONLY for non-staff (workers). Staff keep the original
+    // duration-only rule (> 9h30), so their OT is not counted any more generously.
+    const calculateAdjPOT = (
+      inTime: string | undefined,
+      outTime: string | undefined,
+      countPastShiftEnd: boolean = false
+    ): number => {
       if (!inTime || !outTime || inTime === "-" || outTime === "-") return 0;
       const inMinutes = timeToMinutes(inTime);
       const outMinutes = timeToMinutes(outTime);
@@ -636,9 +642,9 @@ export const OvertimeStatsGrid: React.FC<Props> = ({
         if (duration > 570) { // 9 hours 30 mins
           ot = duration - 540; // Subtract 9 hours (8h work + 1h break)
         }
-        // Staying past shift end (17:30 + 30 min buffer) is overtime even when the
-        // employee arrived late, so the total-duration rule above never hides it.
-        if (outMinutes > ADJ_P_CUTOFF_MINUTES) {
+        // Non-staff only: staying past shift end (17:30 + 30 min buffer) is overtime
+        // even when the employee arrived late, so the duration rule never hides it.
+        if (countPastShiftEnd && outMinutes > ADJ_P_CUTOFF_MINUTES) {
           ot = Math.max(ot, outMinutes - ADJ_P_SHIFT_END_MINUTES);
         }
       }
@@ -674,15 +680,17 @@ export const OvertimeStatsGrid: React.FC<Props> = ({
 
         // ADJ-P handling: OT applies immediately after shift end and includes early coming
         if (status === "ADJ-P" || status === "ADJ-P/A" || status === "ADJP/A") {
-          dayOTMinutes = calculateAdjPOT(day.attendance.inTime, outTime);
+          dayOTMinutes = calculateAdjPOT(day.attendance.inTime, outTime, !isStaff);
           grantedFromSheetStaffMinutes += dayOTMinutes;
           return;
         }
 
-        // ADJ-M/WO-I = adjustment holiday. No OT unless the employee was actually
-        // present and stayed past shift end (calculateAdjPOT is 0 without punches).
+        // ADJ-M/WO-I = morning adjustment on a week-off.
+        // Staff: counted as 0 OT. Non-staff: OT past shift end if they were present.
         if (status === "ADJ-M/WO-I") {
-          grantedFromSheetStaffMinutes += calculateAdjPOT(day.attendance.inTime, outTime);
+          if (!isStaff) {
+            grantedFromSheetStaffMinutes += calculateAdjPOT(day.attendance.inTime, outTime, true);
+          }
           return;
         }
 
@@ -739,11 +747,10 @@ export const OvertimeStatsGrid: React.FC<Props> = ({
           ) {
             // ✅ FIXED: For Saturday/Holiday OT (M/WO-I etc), usually use the sheet value.
             // BUT for Adjusted Days (ADJ-M/WO-I, M/WO-I), they are treated as normal working days -> 0 OT.
-            if (status === "ADJ-M/WO-I") {
-               // Adjustment holiday that falls on the weekly holiday: staff who were
-               // present and stayed past shift end get that overtime.
-               staffGrantedOTMinutes += calculateAdjPOT(day.attendance.inTime, day.attendance.outTime);
-            } else if (status === "ADJ-M") {
+            if (
+              status === "ADJ-M/WO-I" ||
+              status === "ADJ-M"
+            ) {
                // Treated as normal working day for staff -> 0 OT
                // Do not add anything
             } else {
@@ -876,7 +883,7 @@ export const OvertimeStatsGrid: React.FC<Props> = ({
           }
           // ADJ-P handling: OT applies immediately after shift end and includes early coming
           else if (status === "ADJ-P" || status === "ADJ-P/A" || status === "ADJP/A") {
-            dayOTMinutes = calculateAdjPOT(day.attendance.inTime, day.attendance.outTime);
+            dayOTMinutes = calculateAdjPOT(day.attendance.inTime, day.attendance.outTime, true);
           }
           // ⚠️ CRITICAL: Only use OT field for non-custom-timing days
           // Do NOT count this for custom timing employees (already calculated above)
