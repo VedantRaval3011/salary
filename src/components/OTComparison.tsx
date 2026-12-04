@@ -729,12 +729,18 @@ function calculateFinalOT(
                     ? outMin - ADJ_P_SHIFT_END_MINUTES
                     : 0;
               }
-            } else if (
-              status === "ADJ-M/WO-I" ||
-              status === "ADJ-M"
-            ) {
-              // ✅ FIXED: Exclude Adjusted Days (swapped with holidays) from OT calculation
-              // These are treated as normal working days for Staff -> 0 OT
+            } else if (status === "ADJ-M/WO-I") {
+              // Adjustment holiday: OT only if present and stayed past shift end
+              const outTime = day.attendance.outTime;
+              if (outTime && outTime !== "-" && day.attendance.inTime && day.attendance.inTime !== "-") {
+                const outMin = timeToMinutes(outTime);
+                dayOTMinutes =
+                  outMin > ADJ_P_CUTOFF_MINUTES
+                    ? outMin - ADJ_P_SHIFT_END_MINUTES
+                    : 0;
+              }
+            } else if (status === "ADJ-M") {
+              // Treated as normal working day for Staff -> 0 OT
               dayOTMinutes = 0;
             } else {
               // ✅ FIXED: For regular Saturday/Holiday OT (if not adjusted), use the sheet value.

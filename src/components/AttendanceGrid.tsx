@@ -377,9 +377,12 @@ export const AttendanceGrid: React.FC<AttendanceGridProps> = ({
         const outMinutes = timeToMinutes(outTime);
         if (outMinutes > inMinutes) {
           const duration = outMinutes - inMinutes;
-          if (duration > 570) { // 9 hours 30 mins
-            return duration - 540; // Subtract 9 hours (8h work + 1h break)
+          let adjOT = duration > 570 ? duration - 540 : 0; // 9h30 rule; minus 9h (8h work + 1h break)
+          // Staying past 18:00 (17:30 shift end + 30 min buffer) is OT even for late arrivals
+          if (outMinutes > 17 * 60 + 30 + 30) {
+            adjOT = Math.max(adjOT, outMinutes - (17 * 60 + 30));
           }
+          return adjOT;
         }
       }
       return 0;

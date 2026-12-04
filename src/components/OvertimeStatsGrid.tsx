@@ -630,13 +630,19 @@ export const OvertimeStatsGrid: React.FC<Props> = ({
       if (!inTime || !outTime || inTime === "-" || outTime === "-") return 0;
       const inMinutes = timeToMinutes(inTime);
       const outMinutes = timeToMinutes(outTime);
+      let ot = 0;
       if (outMinutes > inMinutes) {
         const duration = outMinutes - inMinutes;
         if (duration > 570) { // 9 hours 30 mins
-          return duration - 540; // Subtract 9 hours (8h work + 1h break)
+          ot = duration - 540; // Subtract 9 hours (8h work + 1h break)
+        }
+        // Staying past shift end (17:30 + 30 min buffer) is overtime even when the
+        // employee arrived late, so the total-duration rule above never hides it.
+        if (outMinutes > ADJ_P_CUTOFF_MINUTES) {
+          ot = Math.max(ot, outMinutes - ADJ_P_SHIFT_END_MINUTES);
         }
       }
-      return 0;
+      return ot;
     };
 
     const calculateCustomTimingOT = (outTime: string, expectedEndMinutes: number): number => {
@@ -673,9 +679,10 @@ export const OvertimeStatsGrid: React.FC<Props> = ({
           return;
         }
 
-        // ADJ-M/WO-I = morning adjustment on a week-off.
-        // As per the adjustment rules, it must be counted as 0 OT.
+        // ADJ-M/WO-I = adjustment holiday. No OT unless the employee was actually
+        // present and stayed past shift end (calculateAdjPOT is 0 without punches).
         if (status === "ADJ-M/WO-I") {
+          grantedFromSheetStaffMinutes += calculateAdjPOT(day.attendance.inTime, outTime);
           return;
         }
 
@@ -732,10 +739,11 @@ export const OvertimeStatsGrid: React.FC<Props> = ({
           ) {
             // ✅ FIXED: For Saturday/Holiday OT (M/WO-I etc), usually use the sheet value.
             // BUT for Adjusted Days (ADJ-M/WO-I, M/WO-I), they are treated as normal working days -> 0 OT.
-            if (
-              status === "ADJ-M/WO-I" ||
-              status === "ADJ-M"
-            ) {
+            if (status === "ADJ-M/WO-I") {
+               // Adjustment holiday that falls on the weekly holiday: staff who were
+               // present and stayed past shift end get that overtime.
+               staffGrantedOTMinutes += calculateAdjPOT(day.attendance.inTime, day.attendance.outTime);
+            } else if (status === "ADJ-M") {
                // Treated as normal working day for staff -> 0 OT
                // Do not add anything
             } else {
