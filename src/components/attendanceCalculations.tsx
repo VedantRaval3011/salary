@@ -1,5 +1,9 @@
 import { EmployeeData } from "@/lib/types";
 import { getPermissibleLateMinutes } from "@/lib/unifiedCalculations";
+import {
+  getAdjustmentDayWorkMinutes,
+  isAdjustmentDayPartialPresent,
+} from "@/lib/adjPresentMinutes";
 
 // --------------------
 // Utility helpers
@@ -49,11 +53,17 @@ export function calculateTotalDeductionMinutes(
     const workHours = day.attendance.workHrs || 0;
 
     // ---- LATE ARRIVAL ----
+    // ADJ-P worked for less than 5h30 is a half day (counts as P/A for PAA),
+    // so late must use the P/A morning/afternoon-shift rule, not the full-day rule.
+    const isAdjPPartial =
+      (status === "ADJ-P" || status === "ADJP") &&
+      isAdjustmentDayPartialPresent(getAdjustmentDayWorkMinutes(day));
+
     if (inTime && inTime !== "-") {
       const inMinutes = timeToMinutes(inTime);
       let dailyLateMins = 0;
 
-      if (status === "P/A" || status === "PA") {
+      if (status === "P/A" || status === "PA" || isAdjPPartial) {
         if (inMinutes < MORNING_EVENING_CUTOFF_MINUTES) {
           if (inMinutes > STANDARD_START_MINUTES)
             dailyLateMins = inMinutes - STANDARD_START_MINUTES;
