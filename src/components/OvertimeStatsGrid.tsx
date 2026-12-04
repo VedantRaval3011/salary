@@ -626,8 +626,8 @@ export const OvertimeStatsGrid: React.FC<Props> = ({
     let workerGrantedOTMinutes = 0;
     let worker9to6OTMinutes = 0;
 
-    // countPastShiftEnd is true ONLY for non-staff (workers). Staff keep the original
-    // duration-only rule (> 9h30), so their OT is not counted any more generously.
+    // countPastShiftEnd is true for non-staff (workers) and for staff on the OT Granted
+    // list. Other staff keep the original duration-only rule (> 9h30).
     const calculateAdjPOT = (
       inTime: string | undefined,
       outTime: string | undefined,
@@ -680,17 +680,18 @@ export const OvertimeStatsGrid: React.FC<Props> = ({
 
         // ADJ-P handling: OT applies immediately after shift end and includes early coming
         if (status === "ADJ-P" || status === "ADJ-P/A" || status === "ADJP/A") {
-          dayOTMinutes = calculateAdjPOT(day.attendance.inTime, outTime, !isStaff);
+          // OT Granted employees (staff or not) get OT past shift end on ADJ-P days
+          dayOTMinutes = calculateAdjPOT(day.attendance.inTime, outTime, true);
           grantedFromSheetStaffMinutes += dayOTMinutes;
           return;
         }
 
-        // ADJ-M/WO-I = morning adjustment on a week-off.
-        // Staff: counted as 0 OT. Non-staff: OT past shift end if they were present.
+        // ADJ-M/WO-I = employee worked on an adjustment holiday / week-off.
+        // Staff on the OT Granted list get OT beyond shift end (same as OTComparison);
+        // no punch-out means 0.
         if (status === "ADJ-M/WO-I") {
-          if (!isStaff) {
-            grantedFromSheetStaffMinutes += calculateAdjPOT(day.attendance.inTime, outTime, true);
-          }
+          dayOTMinutes = calculateCustomTimingOT(outTime, employeeNormalEndMinutes);
+          grantedFromSheetStaffMinutes += dayOTMinutes;
           return;
         }
 
